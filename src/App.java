@@ -46,10 +46,6 @@ public class App {
                 return true;
             }
         }
-        for (int i = 0, j = 0; i < 3; i++, j++) {
-            if (Objects.equals(a[i][j], a[i + 1][j]) && Objects.equals(a[i + 1][j], a[i + 2][j])) {
-                return true;
-        }
         return false;
 
     }

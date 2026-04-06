@@ -234,32 +234,15 @@ public class App {
             robot.keyRelease(KeyEvent.VK_L);
             robot.keyRelease(KeyEvent.VK_CONTROL);
 
-            // Exemplo 1: Digitar "Oi"
-            // Pressionar e soltar letras (Maiúsculas precisam de SHIFT)
-//                robot.keyPress(KeyEvent.VK_SHIFT);
-//                robot.keyPress(KeyEvent.VK_O);
-//                robot.keyRelease(KeyEvent.VK_O);
-//                robot.keyRelease(KeyEvent.VK_SHIFT);
-//
-//                robot.keyPress(KeyEvent.VK_I);
-//                robot.keyRelease(KeyEvent.VK_I);
-//
-//                // Exemplo 2: Pressionar Enter
-//                robot.keyPress(KeyEvent.VK_ENTER);
-//                robot.keyRelease(KeyEvent.VK_ENTER);
-
         } catch (AWTException e) {
             e.printStackTrace();
         }
     }
 
     public static class EntradaInvalidaException extends Exception {
-
-
         public EntradaInvalidaException(String mensagem) {
             super(mensagem);
         }
     }
-
 
 }

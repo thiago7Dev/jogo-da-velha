@@ -1,19 +1,16 @@
 import java.awt.*;
+import java.awt.desktop.SystemEventListener;
 import java.awt.event.KeyEvent;
 import java.util.Objects;
 import java.util.Scanner;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class App {
-    public static final String RESET = "\u001B[0m";
-    public static final String VERMELHO = "\u001B[31m";
-    public static final String VERDE = "\u001B[32m";
-    public static final String AZUL = "\u001B[34m";
+    public static final String RESET = "\u001B[0m", VERMELHO = "\u001B[31m", VERDE = "\u001B[32m", AZUL = "\u001B[34m";
     public static String dimensãoVencedora = "";
     static Scanner input = new Scanner(System.in);
 
     public static void main(String[] args) throws EntradaInvalidaException {
-
         boolean continua = true;
         while (continua) {
             String[][] matrizTabuleiro = {{"a00", "a01", "a02"}, {"a10", "a11", "a12"}, {"a20", "a21", "a22"}};
@@ -34,27 +31,20 @@ public class App {
             limparConsole();
             delay(1000);
             int quemJoga = startGame(jogador[0], jogador[1]);
-
             while (true) {
                 tabuleiro(matrizTabuleiro);
                 delay(200);
-                String jogadorDaVez = (quemJoga == 1) ? String.format("%s%s%s", VERMELHO, jogador[quemJoga - 1], RESET) :
-                        String.format("%s%s%s", AZUL, jogador[quemJoga - 1], RESET);
+                String jogadorDaVez = (quemJoga == 1) ? String.format("%s%s%s", VERMELHO, jogador[quemJoga - 1], RESET) : String.format("%s%s%s", AZUL, jogador[quemJoga - 1], RESET);
                 System.out.printf("    Jogador %d [%s], escolha uma posição: a", quemJoga, jogadorDaVez);
                 try {
-                    String validacao = "0010211220";
-                    String inputPosicao = input.nextLine();
-                    if (inputPosicao.length() != 2) {
+                    String validacao = "0010211220", inputPosicao = input.nextLine();
+                    if (inputPosicao.length() != 2)
                         throw new EntradaInvalidaException(VERMELHO + "Digite um posição válida!" + RESET);
-                    }
                     char[] posicao = inputPosicao.toCharArray();
-                    int i = posicao[0] - '0';
-                    int j = posicao[1] - '0';
-                    if (!validacao.contains(inputPosicao) || !matrizTabuleiro[i][j].equals("a" + inputPosicao)) {
+                    int i = posicao[0] - '0', j = posicao[1] - '0';
+                    if (!validacao.contains(inputPosicao) || !matrizTabuleiro[i][j].equals("a" + inputPosicao))
                         throw new EntradaInvalidaException(VERMELHO + "Digite um posição válida!" + RESET);
-                    }
                     matrizTabuleiro[i][j] = " " + jogadorDaVez + " ";
-
                 } catch (EntradaInvalidaException e) {
                     limparConsole();
                     delay(500);
@@ -77,8 +67,6 @@ public class App {
             limparConsole();
             delay(500);
         }
-
-
     }
 
     private static boolean telaReinicio() {
@@ -101,47 +89,38 @@ public class App {
     }
 
     private static void telaVencedor(String[][] a, int vencedor, String[] jogador) {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 3; i++)
             for (int j = 0; j < 3; j++) {
-                if (a[i][j].contains("a")) {
-                    a[i][j] = "   ";
-                }
-                if (dimensãoVencedora.equals("linha " + i)) {
+                if (a[i][j].contains("a")) a[i][j] = "   ";
+                if (dimensãoVencedora.equals("linha " + i)) a[i][j] = VERDE + " " + jogador[vencedor - 1] + " " + RESET;
+                else if (dimensãoVencedora.equals("coluna " + j))
                     a[i][j] = VERDE + " " + jogador[vencedor - 1] + " " + RESET;
-                } else if (dimensãoVencedora.equals("coluna " + j)) {
-                    a[i][j] = VERDE + " " + jogador[vencedor - 1] + " " + RESET;
-                } else if (dimensãoVencedora.equals("diagonal 1")) {
-                    if (i == j) {
-                        a[i][j] = VERDE + " " + jogador[vencedor - 1] + " " + RESET;
-                    }
+                else if (dimensãoVencedora.equals("diagonal 1")) {
+                    if (i == j) a[i][j] = VERDE + " " + jogador[vencedor - 1] + " " + RESET;
                 } else if (dimensãoVencedora.equals("diagonal 2")) {
                     a[2][0] = VERDE + " " + jogador[vencedor - 1] + " " + RESET;
                     a[1][1] = VERDE + " " + jogador[vencedor - 1] + " " + RESET;
                     a[0][2] = VERDE + " " + jogador[vencedor - 1] + " " + RESET;
                 }
             }
-        }
         tabuleiro(a);
         String corVencedor = (vencedor == 1) ? VERMELHO : AZUL;
         System.out.println("                CONGRATULATIONS!!           ");
-        System.out.printf("%sJOGADOR %s [%s]%s É O VENCEDOR DA PARTIDA, na %s!!", corVencedor, vencedor, jogador[vencedor - 1], RESET, dimensãoVencedora);
-        System.out.println("\n\nPressione ENTER para continuar...");
+        System.out.printf("%sJOGADOR %s [%s]%s É O VENCEDOR DA PARTIDA, na %s!!", corVencedor, vencedor, jogador[vencedor - 1], RESET, dimensãoVencedora).println("\n\nPressione ENTER para continuar...");
         input.nextLine();
     }
 
     private static boolean temVencedor(String[][] a) {
-        for (int i = 0, j = 0; i < 3; i++) {
+        for (int i = 0, j = 0; i < 3; i++)
             if (Objects.equals(a[i][j], a[i][j + 1]) && Objects.equals(a[i][j + 1], a[i][j + 2])) {
                 dimensãoVencedora = "linha " + i;
                 return true;
             }
-        }
-        for (int j = 0, i = 0; j < 3; j++) {
+        for (int j = 0, i = 0; j < 3; j++)
             if (Objects.equals(a[i][j], a[i + 1][j]) && Objects.equals(a[i + 1][j], a[i + 2][j])) {
                 dimensãoVencedora = "coluna " + j;
                 return true;
             }
-        }
         if (Objects.equals(a[0][0], a[1][1]) && Objects.equals(a[1][1], a[2][2])) {
             dimensãoVencedora = "diagonal 1";
             return true;
@@ -150,29 +129,24 @@ public class App {
             return true;
         }
         return false;
-
     }
 
     private static void tabuleiro(String[][] tabuleiro) {
         limparConsole();
         delay(1000);
         System.out.println("                |           |         ");
-        System.out.printf("          %s   |    %s    |   %s   ", tabuleiro[0][0], tabuleiro[0][1], tabuleiro[0][2]);
-        System.out.println();
+        System.out.printf("          %s   |    %s    |   %s   ", tabuleiro[0][0], tabuleiro[0][1], tabuleiro[0][2]).println();
         System.out.println("       ─────────┼───────────┼─────────");
-        System.out.printf("          %s   |    %s    |   %s   ", tabuleiro[1][0], tabuleiro[1][1], tabuleiro[1][2]);
-        System.out.println();
+        System.out.printf("          %s   |    %s    |   %s   ", tabuleiro[1][0], tabuleiro[1][1], tabuleiro[1][2]).println();
         System.out.println("       ─────────┼───────────┼─────────");
-        System.out.printf("          %s   |    %s    |   %s   ", tabuleiro[2][0], tabuleiro[2][1], tabuleiro[2][2]);
-        System.out.println();
+        System.out.printf("          %s   |    %s    |   %s   ", tabuleiro[2][0], tabuleiro[2][1], tabuleiro[2][2]).println();
         System.out.println("                |           |         ");
         System.out.println();
     }
 
     private static int startGame(String jogador1, String jogador2) {
         System.out.println("JOGADORES DEFINIDOS:");
-        System.out.printf("JOGADOR 1 --> %s%s%s", VERMELHO, jogador1, RESET);
-        System.out.printf("\nJOGADOR 2 --> %s%s%s", AZUL, jogador2, RESET);
+        System.out.printf("JOGADOR 1 --> %s%s%s", VERMELHO, jogador1, RESET).printf("\nJOGADOR 2 --> %s%s%s", AZUL, jogador2, RESET);
         delay(2000);
         limparConsole();
         System.out.println("SORTEANDO QUEM COMEÇA...");
@@ -188,15 +162,12 @@ public class App {
     }
 
     private static void delay(int tempo) {
-
         try {
-            Thread.sleep(tempo); // 2000 ms = 2 segundos
+            Thread.sleep(tempo); /* 2000 ms = 2 segundos */
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
-
     }
-
 
     public static void telaPrincipal() {
         System.out.println("++++++++++++++++++++++++++++++++++++++");
@@ -208,32 +179,25 @@ public class App {
     }
 
     public static String definirJogador1() throws EntradaInvalidaException {
-
         System.out.print("Defina o simbolo (X ou O) do Jogador 1: ");
         String simbol = input.nextLine();
-        if (!simbol.equalsIgnoreCase("x") && !simbol.equalsIgnoreCase("o")) {
+        if (!simbol.equalsIgnoreCase("x") && !simbol.equalsIgnoreCase("o"))
             throw new EntradaInvalidaException(VERMELHO + "Símbolo inválido. Digite X ou O!" + RESET);
-        }
         return simbol;
     }
 
     private static String definirJogador2(String jogador1) {
-        if (jogador1.equals("X")) {
-            return "O";
-        }
+        if (jogador1.equals("X")) return "O";
         return "X";
     }
-
 
     public static void limparConsole() {
         try {
             Robot robot = new Robot();
-
             robot.keyPress(KeyEvent.VK_CONTROL);
             robot.keyPress(KeyEvent.VK_L);
             robot.keyRelease(KeyEvent.VK_L);
             robot.keyRelease(KeyEvent.VK_CONTROL);
-
         } catch (AWTException e) {
             e.printStackTrace();
         }
@@ -244,5 +208,4 @@ public class App {
             super(mensagem);
         }
     }
-
 }
